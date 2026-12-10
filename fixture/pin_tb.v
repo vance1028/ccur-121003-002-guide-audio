@@ -19,7 +19,7 @@ initial begin
     @(negedge normal_clk); normal_l=16'd2668;normal_r=-16'd1214;
     if(BOUNDARY) begin @(negedge normal_clk);normal_valid=0;normal_reset=1;#14 normal_reset=0; end
     else begin @(negedge normal_clk);normal_valid=0; end
-    repeat(8) @(negedge normal_clk);$finish;
+    repeat(14) @(negedge normal_clk);$finish;
 end
 initial begin
     repeat(2) @(negedge clip_clk);clip_valid=1;clip_l=31;clip_r=-101;
