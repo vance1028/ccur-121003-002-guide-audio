@@ -26,6 +26,20 @@ case "${1:-}" in
         test -s build/fixture.json
         tail -n 28 build/fixture-synth.log
         ;;
+    test)
+        sh sim/run_tests.sh
+        ;;
+    cap)
+        python3 -I tools/capacity_check.py
+        ;;
+    product)
+        sh tools/synth_product.sh
+        ;;
+    ice40)
+        yosys -Q -s synth/ice40.ys > build/ice40-synth.log 2>&1
+        grep -A12 'Printing statistics' build/ice40-synth.log | tail -14
+        grep -q 'Found and reported 0 problems' build/ice40-synth.log && echo ICE40_SYNTH_OK
+        ;;
     synth)
         shift
         top=${1:?top module required}
@@ -34,5 +48,5 @@ case "${1:-}" in
         yosys -Q -p "read_verilog $*; hierarchy -check -top $top; proc; select -assert-none t:\$dlatch t:\$adlatch; synth -top $top; check -assert; write_json build/netlist.json" > build/synth.log
         test -s build/netlist.json
         ;;
-    *) echo 'Usage: sh run.sh replay normal|boundary; sh run.sh synth-fixture; sh run.sh synth TOP RTL...' >&2; exit 2 ;;
+    *) echo 'Usage: sh run.sh replay normal|boundary | pins ... | environment ... | synth-fixture | test | cap | product | synth TOP RTL...' >&2; exit 2 ;;
 esac

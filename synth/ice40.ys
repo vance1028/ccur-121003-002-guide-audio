@@ -1,0 +1,17 @@
+# iCE40 (Lattice) synthesis mapping for museum_audio_ctrl.
+# Maps to SB_LUT4 / SB_DFF* / SB_RAM40_4K primitives and prints resources.
+read_verilog rtl/afifo.v
+read_verilog rtl/i2s_tx.v
+read_verilog rtl/progress_ledger.v
+read_verilog rtl/bg_ingress.v
+read_verilog rtl/prompt_ingress.v
+read_verilog rtl/audio_ctrl_top.v
+
+hierarchy -check -top museum_audio_ctrl
+proc
+select -assert-none t:$dlatch t:$adlatch
+synth_ice40 -top museum_audio_ctrl -device hx
+check -assert
+stat
+write_json build/ice40_netlist.json
+write_verilog -noexpr build/ice40_netlist.v

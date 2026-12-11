@@ -1,0 +1,18 @@
+# Yosys synthesis script for museum_audio_ctrl (generic target).
+# Run via: sh run.sh product   (or: yosys -Q -s synth/product.ys)
+read_verilog rtl/afifo.v
+read_verilog rtl/i2s_tx.v
+read_verilog rtl/progress_ledger.v
+read_verilog rtl/bg_ingress.v
+read_verilog rtl/prompt_ingress.v
+read_verilog rtl/audio_ctrl_top.v
+
+hierarchy -check -top museum_audio_ctrl
+proc
+# No inferred combinational latches allowed (all sequential state is clocked).
+select -assert-none t:$dlatch t:$adlatch
+synth -top museum_audio_ctrl
+check -assert
+stat
+write_verilog -noexpr build/product_netlist.v
+write_json build/product_netlist.json
